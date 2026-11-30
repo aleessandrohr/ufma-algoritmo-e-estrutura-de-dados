@@ -16,9 +16,13 @@ ListaCafeteria *novoNo(char *nomeAvaliador, int avaliacao);
 ListaCafeteria *inserirFinal(ListaCafeteria *lista, char *nomeAvaliador,
                              int avaliacao);
 
+  ListaCafeteria *adicionarAvaliacao(ListaCafeteria *lista);
+
 int main(void) {
   int avaliacoesDaCafeteria[10];
   int quantidadeDeAvaliacoesDaCafeteria = 0;
+
+  ListaCafeteria *lista = NULL;
 
   do {
     printf("\n=== Avaliações da cafeteria ===\n");
@@ -38,41 +42,8 @@ int main(void) {
 
     switch (opcao) {
     case 1: {
-      int avaliacao;
-
-      if (quantidadeDeAvaliacoesDaCafeteria >= 10) {
-        printf("\nLimite de 10 avaliações atingido.\n");
-      }
-
-      else {
-        bool avaliacaoValida;
-
-        do {
-          printf("\nQual é a sua avaliação para a cafeteria (de 1 a 5)? ");
-          scanf("%d", &avaliacao);
-
-          avaliacaoValida = avaliacao >= 1 && avaliacao <= 5;
-
-          if (avaliacaoValida) {
-            avaliacoesDaCafeteria[quantidadeDeAvaliacoesDaCafeteria] =
-                avaliacao;
-            quantidadeDeAvaliacoesDaCafeteria++;
-
-            printf("\nAvaliação adicionada com sucesso!\n");
-          } else {
-            printf("\nA avaliação deve ser um número de 1 a 5.\n");
-            printf("Tente novamente.\n");
-          }
-
-        } while (!avaliacaoValida);
-
-        do {
-          printf("\nDigite 1 para voltar ao menu: ");
-          scanf("%d", &continuar);
-
-        } while (continuar != 1);
-      }
-
+      lista = adicionarAvaliacao(lista);
+      
       break;
     }
     case 2:
@@ -318,3 +289,32 @@ ListaCafeteria *inserirFinal(ListaCafeteria *lista, char *nomeAvaliador,
 
   return lista; // O início da lista continua sendo o mesmo.
 }
+
+ListaCafeteria *adicionarAvaliacao(ListaCafeteria *lista) {
+  char nomeAvaliador[100];
+  int avaliacao;
+  bool avaliacaoValida;
+
+  printf("\nNome do avaliador: ");
+  scanf(" %99[^\n]", nomeAvaliador);
+
+  do {
+    printf("\nQual é a sua avaliação para a cafeteria (de 1 a 5)? ");
+    scanf("%d", &avaliacao);
+
+    avaliacaoValida = avaliacao >= 1 && avaliacao <= 5;
+
+    if (!avaliacaoValida) {
+      printf("\nA avaliação deve ser um número de 1 a 5.\n");
+      printf("Tente novamente.\n");
+    }
+
+  } while (!avaliacaoValida);
+
+  lista = inserirFinal(lista, nomeAvaliador, avaliacao);
+
+  printf("\nAvaliação adicionada com sucesso!\n");
+
+  return lista;
+}
+
