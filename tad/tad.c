@@ -15,8 +15,7 @@ typedef struct ListaCafeteria {
 ListaCafeteria *novoNo(char *nomeAvaliador, int avaliacao);
 ListaCafeteria *inserirFinal(ListaCafeteria *lista, char *nomeAvaliador,
                              int avaliacao);
-
-  ListaCafeteria *adicionarAvaliacao(ListaCafeteria *lista);
+ListaCafeteria *adicionarAvaliacao(ListaCafeteria *lista);
 
 int main(void) {
   int avaliacoesDaCafeteria[10];
@@ -43,7 +42,7 @@ int main(void) {
     switch (opcao) {
     case 1: {
       lista = adicionarAvaliacao(lista);
-      
+
       break;
     }
     case 2:
@@ -247,9 +246,11 @@ int main(void) {
 
       break;
     case 7:
+      liberarLista(lista);
+
       printf("\nSaindo...\n");
 
-      return 0;
+      return EXIT_SUCCESS;
     default:
       printf("\nOpção inválida. Escolha uma opção de 1 a 7.\n");
     }
@@ -318,3 +319,12 @@ ListaCafeteria *adicionarAvaliacao(ListaCafeteria *lista) {
   return lista;
 }
 
+void liberarLista(ListaCafeteria *lista) {
+  while (lista != NULL) {
+    Lista *proximo = lista->proximo;
+
+    free(lista);
+
+    lista = proximo;
+  }
+}
