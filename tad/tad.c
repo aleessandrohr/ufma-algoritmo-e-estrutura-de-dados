@@ -15,13 +15,14 @@ typedef struct ListaCafeteria {
 ListaCafeteria *novoNo(char *nomeAvaliador, int avaliacao);
 ListaCafeteria *inserirFinal(ListaCafeteria *lista, char *nomeAvaliador,
                              int avaliacao);
+<<<<<<< HEAD
 ListaCafeteria *adicionarAvaliacao(ListaCafeteria *lista);
+=======
+>>>>>>> f85ee8c (functions created)
 
 int main(void) {
   int avaliacoesDaCafeteria[10];
   int quantidadeDeAvaliacoesDaCafeteria = 0;
-
-  ListaCafeteria *lista = NULL;
 
   do {
     printf("\n=== Avaliações da cafeteria ===\n");
@@ -41,7 +42,44 @@ int main(void) {
 
     switch (opcao) {
     case 1: {
+<<<<<<< HEAD
       lista = adicionarAvaliacao(lista);
+=======
+      int avaliacao;
+
+      if (quantidadeDeAvaliacoesDaCafeteria >= 10) {
+        printf("\nLimite de 10 avaliações atingido.\n");
+      }
+
+      else {
+        bool avaliacaoValida;
+
+        do {
+          printf("\nQual é a sua avaliação para a cafeteria (de 1 a 5)? ");
+          scanf("%d", &avaliacao);
+
+          avaliacaoValida = avaliacao >= 1 && avaliacao <= 5;
+
+          if (avaliacaoValida) {
+            avaliacoesDaCafeteria[quantidadeDeAvaliacoesDaCafeteria] =
+                avaliacao;
+            quantidadeDeAvaliacoesDaCafeteria++;
+
+            printf("\nAvaliação adicionada com sucesso!\n");
+          } else {
+            printf("\nA avaliação deve ser um número de 1 a 5.\n");
+            printf("Tente novamente.\n");
+          }
+
+        } while (!avaliacaoValida);
+
+        do {
+          printf("\nDigite 1 para voltar ao menu: ");
+          scanf("%d", &continuar);
+
+        } while (continuar != 1);
+      }
+>>>>>>> f85ee8c (functions created)
 
       break;
     }
@@ -319,6 +357,7 @@ ListaCafeteria *adicionarAvaliacao(ListaCafeteria *lista) {
   return lista;
 }
 
+<<<<<<< HEAD
 void liberarLista(ListaCafeteria *lista) {
   while (lista != NULL) {
     Lista *proximo = lista->proximo;
@@ -328,3 +367,70 @@ void liberarLista(ListaCafeteria *lista) {
     lista = proximo;
   }
 }
+=======
+mostrarAvaliacoes(ListaCafeteria *lista){
+  ListaCafeteria *atual = lista;
+  if (lista == NULL){
+    printf("\n Não existe avaliações cadastradas. \n");
+    return;
+  }
+  while (atual != NULL){
+    printf("\n Avaliador: %s", atual->nomeAvaliador);
+    printf("\n Avaliação: %d \n", atual->avaliacao);
+    atual = atual -> proximo;
+  }
+}
+
+buscarAvaliacao(ListaCafeteria*lista){
+
+} // Ainda não fiz
+
+atualizarAvaliacao(ListaCafeteria*lista){
+
+  mostrarAvaliacoes(lista);
+  if(lista==NULL){
+    printf("\n Não há nenhuma avaliação cadastrada");
+    return;
+  }
+
+  char nomeAvaliador[100];
+  ListaCafeteria*atual = lista;
+  int novaAvaliacao;
+  bool avaliacaoValida;
+
+  printf("\n Digite o nome do avaliador que deseja atualizar/modificar");
+
+  scanf(" %99[^\n]", nomeAvaliador);
+
+  while (atual != NULL){
+    int i = 0;
+    bool nomesIguais = true;
+
+    while (atual->nomeAvaliador[i] != '\0' || nomeAvaliador[i] != '\0'){
+      if(atual->nomeAvaliador[i] != nomeAvaliador[i]){
+        nomesIguais = false;
+        break;
+    }
+    i++;
+  }
+  if(nomesIguais){
+    do {
+        printf("\nDigite a nova avaliação (de 1 a 5): ");
+        scanf("%d", &novaAvaliacao);
+
+        avaliacaoValida = novaAvaliacao >= 1 && novaAvaliacao <= 5;
+
+        if (!avaliacaoValida) {
+          printf("\nA avaliação deve ser um número de 1 a 5.\n");
+        }
+
+      } while (!avaliacaoValida);
+      atual->avaliacao = novaAvaliacao;
+      printf ("\n Avaliação atualizada com sucesso\n");
+      return;
+  }
+  atual = atual->proximo;
+  }
+  printf("\n Avaliação não encontrada");
+}
+>>>>>>> f85ee8c (functions created)
