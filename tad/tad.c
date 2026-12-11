@@ -21,19 +21,24 @@ ListaCafeteria *inserirFinal(ListaCafeteria *lista, char *nomeAvaliador,
 
 ListaCafeteria *deletar(ListaCafeteria *lista, int posicao);
 
-ListaCafeteria *atualizar(ListaCafeteria *lista, char *nomeAvaliador, int avaliacao, int posicao);
+ListaCafeteria *atualizar(ListaCafeteria *lista, char *nomeAvaliador,
+                          int avaliacao, int posicao);
 
 void buscarPorNome(ListaCafeteria *lista, char *nome);
 
 void mostrarListar(ListaCafeteria *lista);
 
-void quantidadeDaLista(ListaCafeteria *lista);
+int quantidadeDaLista(ListaCafeteria *lista);
 
 void liberarLista(ListaCafeteria *lista);
+
+void pausar(void);
 
 int main(void) {
   int avaliacoesDaCafeteria[10];
   int quantidadeDeAvaliacoesDaCafeteria = 0;
+
+  ListaCafeteria *listaDeAvaliacoes = NULL;
 
   do {
     printf("\n=== Avaliações da cafeteria ===\n");
@@ -42,7 +47,7 @@ int main(void) {
     printf("2. Mostrar avaliações\n");
     printf("3. Buscar avaliação\n");
     printf("4. Atualizar avaliação\n");
-    printf("5. Remover última avaliação feita\n");
+    printf("5. Remover avaliação\n");
     printf("6. Relatório\n");
     printf("7. Sair\n");
 
@@ -53,57 +58,39 @@ int main(void) {
 
     switch (opcao) {
     case 1: {
+      char nomeAvaliador[100];
+      printf("\nDigite o nome do avaliador: ");
+      scanf(" %99[^\n]", nomeAvaliador);
+
       int avaliacao;
+      bool avaliacaoValida;
 
-      if (quantidadeDeAvaliacoesDaCafeteria >= 10) {
-        printf("\nLimite de 10 avaliações atingido.\n");
-      }
+      do {
+        printf("\nQual é a avaliação para a cafeteria (de 1 a 5)? ");
+        scanf("%d", &avaliacao);
 
-      else {
-        bool avaliacaoValida;
+        avaliacaoValida = avaliacao >= 1 && avaliacao <= 5;
 
-        do {
-          printf("\nQual é a sua avaliação para a cafeteria (de 1 a 5)? ");
-          scanf("%d", &avaliacao);
+        if (avaliacaoValida) {
+          listaDeAvaliacoes =
+              inserirFinal(listaDeAvaliacoes, nomeAvaliador, avaliacao);
 
-          avaliacaoValida = avaliacao >= 1 && avaliacao <= 5;
+          printf("\nAvaliação adicionada com sucesso!\n");
+        } else {
+          printf("\nA avaliação deve ser um número de 1 a 5.\n");
+          printf("Tente novamente.\n");
+        }
 
-          if (avaliacaoValida) {
-            avaliacoesDaCafeteria[quantidadeDeAvaliacoesDaCafeteria] =
-                avaliacao;
-            quantidadeDeAvaliacoesDaCafeteria++;
+      } while (!avaliacaoValida);
 
-            printf("\nAvaliação adicionada com sucesso!\n");
-          } else {
-            printf("\nA avaliação deve ser um número de 1 a 5.\n");
-            printf("Tente novamente.\n");
-          }
-
-        } while (!avaliacaoValida);
-
-        do {
-          printf("\nDigite 1 para voltar ao menu: ");
-          scanf("%d", &continuar);
-
-        } while (continuar != 1);
-      }
+      pausar();
 
       break;
     }
     case 2:
-      for (int i = 0; i < quantidadeDeAvaliacoesDaCafeteria; i++) {
-        printf("Avaliação na posição %d: %d\n", i, avaliacoesDaCafeteria[i]);
-      }
+      mostrarListar(listaDeAvaliacoes);
 
-      if (quantidadeDeAvaliacoesDaCafeteria == 0) {
-        printf("\nAinda não há avaliações cadastradas.\n");
-      }
-
-      do {
-        printf("\nDigite 1 para voltar ao menu: ");
-        scanf("%d", &continuar);
-
-      } while (continuar != 1);
+      pausar();
 
       break;
     case 3: {
@@ -245,20 +232,23 @@ int main(void) {
 
       break;
     case 6:
-      printf("\n=== Relatório das avaliações ===\n");
-      printf("Quantidade de avaliações: %d\n",
-             quantidadeDeAvaliacoesDaCafeteria);
+      int quantidadeDeAvaliacoes = quantidadeDaLista(listaDeAvaliacoes);
 
-      if (quantidadeDeAvaliacoesDaCafeteria == 0) {
+      printf("\n=== Relatório das avaliações ===\n");
+      printf("Quantidade de avaliações: %d\n", quantidadeDeAvaliacoes);
+
+      if (quantidadeDeAvaliacoes == 0) {
         printf("Ainda não há avaliações para calcular o relatório.\n");
       } else {
         int votosPorNota[5] = {0};
         float somaDasAvaliacoes = 0;
-        int maiorAvaliacao = avaliacoesDaCafeteria[0];
-        int menorAvaliacao = avaliacoesDaCafeteria[0];
+        int maiorAvaliacao = listaDeAvaliacoes->avaliacao;
+        int menorAvaliacao = listaDeAvaliacoes->avaliacao;
 
-        for (int i = 0; i < quantidadeDeAvaliacoesDaCafeteria; i++) {
-          int nota = avaliacoesDaCafeteria[i];
+        ListaCafeteria *atual = listaDeAvaliacoes;
+
+        while (atual != NULL) {
+          int nota = atual->avaliacao;
 
           votosPorNota[nota - 1]++;
           somaDasAvaliacoes += nota;
@@ -270,10 +260,12 @@ int main(void) {
           if (nota < menorAvaliacao) {
             menorAvaliacao = nota;
           }
+
+          atual = atual->proximo;
         }
 
         printf("Média das notas: %.2f\n",
-               somaDasAvaliacoes / quantidadeDeAvaliacoesDaCafeteria);
+               somaDasAvaliacoes / quantidadeDeAvaliacoes);
         printf("Votos por nota:\n");
 
         for (int nota = 1; nota <= 5; nota++) {
@@ -284,14 +276,13 @@ int main(void) {
         printf("Menor nota: %d\n", menorAvaliacao);
       }
 
-      do {
-        printf("\nDigite 1 para voltar ao menu: ");
-        scanf("%d", &continuar);
-      } while (continuar != 1);
+      pausar();
 
       break;
     case 7:
       printf("\nSaindo...\n");
+
+      liberarLista(listaDeAvaliacoes);
 
       return 0;
     default:
@@ -308,7 +299,16 @@ ListaCafeteria *novoNo(char *nomeAvaliador, int avaliacao) {
     exit(EXIT_FAILURE);
   }
 
-  novo->nomeAvaliador = nomeAvaliador;
+  novo->nomeAvaliador = malloc(strlen(nomeAvaliador) + 1);
+
+  if (novo->nomeAvaliador == NULL) {
+    free(novo);
+    perror("malloc");
+    exit(EXIT_FAILURE);
+  }
+
+  strcpy(novo->nomeAvaliador, nomeAvaliador);
+
   novo->avaliacao = avaliacao;
   novo->proximo = NULL;
 
@@ -334,40 +334,41 @@ ListaCafeteria *inserirFinal(ListaCafeteria *lista, char *nomeAvaliador,
   return lista; // O início da lista continua sendo o mesmo.
 }
 
-
 ListaCafeteria *deletar(ListaCafeteria *lista, int posicao) {
-
   if (lista == NULL || posicao < 0) {
     return lista;
   }
 
   else if (posicao == 0) {
     ListaCafeteria *novoInicio = lista->proximo;
+    free(lista->nomeAvaliador);
     free(lista);
     return novoInicio;
   }
 
-  else{ListaCafeteria *atual = lista;
+  else {
+    ListaCafeteria *atual = lista;
 
-  for (int i = 0; i < posicao - 1 && atual != NULL; i++) {
-    atual = atual->proximo;
-  }
+    for (int i = 0; i < posicao - 1 && atual != NULL; i++) {
+      atual = atual->proximo;
+    }
 
-   if (atual == NULL || atual->proximo == NULL) {
+    if (atual == NULL || atual->proximo == NULL) {
+      return lista;
+    }
+
+    ListaCafeteria *noParaDeletar = atual->proximo;
+    atual->proximo = noParaDeletar->proximo;
+
+    free(noParaDeletar->nomeAvaliador);
+    free(noParaDeletar);
+
     return lista;
   }
-
-  ListaCafeteria *noParaDeletar = atual->proximo;
-  atual->proximo = noParaDeletar->proximo;
-
-  free(noParaDeletar);
-
-  return lista;
 }
-  }
 
-ListaCafeteria *atualizar(ListaCafeteria *lista, char *nomeAvaliador, int avaliacao, int posicao) {
-
+ListaCafeteria *atualizar(ListaCafeteria *lista, char *nomeAvaliador,
+                          int avaliacao, int posicao) {
   if (posicao < 0 || lista == NULL) {
     return lista;
   }
@@ -382,20 +383,28 @@ ListaCafeteria *atualizar(ListaCafeteria *lista, char *nomeAvaliador, int avalia
     return lista;
   }
 
-  atual->nomeAvaliador = nomeAvaliador;
+  char *novoNome = malloc(strlen(nomeAvaliador) + 1);
+
+  if (novoNome == NULL) {
+    perror("malloc");
+    exit(EXIT_FAILURE);
+  }
+
+  strcpy(novoNome, nomeAvaliador);
+  free(atual->nomeAvaliador);
+
+  atual->nomeAvaliador = novoNome;
   atual->avaliacao = avaliacao;
 
   return lista;
 }
 
 void buscarPorNome(ListaCafeteria *lista, char *nome) {
-
   ListaCafeteria *atual = lista;
 
   int encontrado = 0;
 
   for (int posicao = 0; atual != NULL; posicao++) {
-
     if (strcmp(atual->nomeAvaliador, nome) == 0) {
 
       printf("\nAvaliador encontrado na posição %d:\n", posicao);
@@ -413,8 +422,8 @@ void buscarPorNome(ListaCafeteria *lista, char *nome) {
   }
 }
 
-void mostrarListar(ListaCafeteria *lista){
-ListaCafeteria *atual = lista;
+void mostrarListar(ListaCafeteria *lista) {
+  ListaCafeteria *atual = lista;
 
   if (lista == NULL) {
     printf("\nAinda não há avaliações cadastradas.\n");
@@ -424,7 +433,6 @@ ListaCafeteria *atual = lista;
     int posicao = 0;
 
     while (atual != NULL) {
-
       printf("\nPosição: %d\n", posicao);
       printf("Nome do avaliador: %s\n", atual->nomeAvaliador);
       printf("Avaliação: %d\n", atual->avaliacao);
@@ -434,9 +442,10 @@ ListaCafeteria *atual = lista;
     }
   }
 }
-void quantidadeDaLista(ListaCafeteria *lista) {
 
+int quantidadeDaLista(ListaCafeteria *lista) {
   int quantidade = 0;
+
   ListaCafeteria *atual = lista;
 
   while (atual != NULL) {
@@ -444,19 +453,25 @@ void quantidadeDaLista(ListaCafeteria *lista) {
     atual = atual->proximo;
   }
 
-  printf("\nQuantidade de avaliações cadastradas: %d\n", quantidade);
+  return quantidade;
 }
 
 void liberarLista(ListaCafeteria *lista) {
-
   ListaCafeteria *atual = lista;
 
   while (atual != NULL) {
-
     ListaCafeteria *proximo = atual->proximo;
-
+    free(atual->nomeAvaliador);
     free(atual);
-
     atual = proximo;
   }
+}
+
+void pausar(void) {
+  int c;
+  while ((c = getchar()) != '\n' && c != EOF) {
+  }
+
+  printf("\nPressione Enter para voltar ao menu...");
+  getchar();
 }
