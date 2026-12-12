@@ -1,3 +1,4 @@
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,10 +20,10 @@ ListaCafeteria *novoNo(char *nomeAvaliador, int avaliacao);
 ListaCafeteria *inserirFinal(ListaCafeteria *lista, char *nomeAvaliador,
                              int avaliacao);
 
-ListaCafeteria *deletar(ListaCafeteria *lista, int posicao);
+ListaCafeteria *deletar(ListaCafeteria *lista, int posicao, bool *removeu);
 
 ListaCafeteria *atualizar(ListaCafeteria *lista, char *nomeAvaliador,
-                          int avaliacao, int posicao);
+                          int avaliacao, int posicao, bool *atualizou);
 
 void buscarPorNome(ListaCafeteria *lista, char *nome);
 
@@ -34,10 +35,9 @@ void liberarLista(ListaCafeteria *lista);
 
 void pausar(void);
 
-int main(void) {
-  int avaliacoesDaCafeteria[10];
-  int quantidadeDeAvaliacoesDaCafeteria = 0;
+bool limparEntrada(void);
 
+int main(void) {
   ListaCafeteria *listaDeAvaliacoes = NULL;
 
   do {
@@ -52,22 +52,53 @@ int main(void) {
     printf("7. Sair\n");
 
     int opcao;
+
     printf("Opção: ");
-    scanf("%d", &opcao);
-    int continuar;
+
+    if (scanf("%d", &opcao) != 1) {
+      if (!limparEntrada()) {
+        liberarLista(listaDeAvaliacoes);
+        return 0;
+      }
+
+      printf("\nEntrada inválida. Digite um número.\n");
+
+      continue;
+    }
 
     switch (opcao) {
     case 1: {
       char nomeAvaliador[100];
+
       printf("\nDigite o nome do avaliador: ");
-      scanf(" %99[^\n]", nomeAvaliador);
+
+      if (scanf(" %99[^\n]", nomeAvaliador) != 1) {
+        if (!limparEntrada()) {
+          liberarLista(listaDeAvaliacoes);
+          return 0;
+        }
+
+        printf("\nNão foi possível ler o nome.\n");
+        pausar();
+        break;
+      }
 
       int avaliacao;
       bool avaliacaoValida;
 
       do {
         printf("\nQual é a avaliação para a cafeteria (de 1 a 5)? ");
-        scanf("%d", &avaliacao);
+
+        if (scanf("%d", &avaliacao) != 1) {
+          if (!limparEntrada()) {
+            liberarLista(listaDeAvaliacoes);
+            return 0;
+          }
+
+          printf("\nEntrada inválida. Digite um número.\n");
+          avaliacaoValida = false;
+          continue;
+        }
 
         avaliacaoValida = avaliacao >= 1 && avaliacao <= 5;
 
@@ -87,151 +118,227 @@ int main(void) {
 
       break;
     }
+
     case 2:
       mostrarListar(listaDeAvaliacoes);
 
       pausar();
 
       break;
+
     case 3: {
-      int avaliacaoBuscada;
-      bool avaliacaoBuscadaValida;
-      bool encontrou = false;
+      char nomeBuscado[100];
 
-      do {
-        printf("\nDigite a avaliação que deseja buscar (de 1 a 5): ");
-        scanf("%d", &avaliacaoBuscada);
+      printf("\nDigite o nome do avaliador que deseja buscar: ");
 
-        avaliacaoBuscadaValida = avaliacaoBuscada >= 1 && avaliacaoBuscada <= 5;
-
-        if (!avaliacaoBuscadaValida) {
-          printf("A avaliação deve ser um número de 1 a 5. Tente novamente.\n");
+      if (scanf(" %99[^\n]", nomeBuscado) != 1) {
+        if (!limparEntrada()) {
+          liberarLista(listaDeAvaliacoes);
+          return 0;
         }
-      } while (!avaliacaoBuscadaValida);
 
-      for (int i = 0; i < quantidadeDeAvaliacoesDaCafeteria; i++) {
-        if (avaliacoesDaCafeteria[i] == avaliacaoBuscada) {
-          printf("Avaliação %d encontrada na posição %d\n", avaliacaoBuscada,
-                 i);
-
-          encontrou = true;
-        }
+        printf("\nNão foi possível ler o nome.\n");
+        pausar();
+        break;
       }
 
-      if (!encontrou) {
-        printf("Avaliação %d não encontrada\n", avaliacaoBuscada);
-      }
+      buscarPorNome(listaDeAvaliacoes, nomeBuscado);
 
-      do {
-        printf("\nDigite 1 para voltar ao menu: ");
-        scanf("%d", &continuar);
-
-      } while (continuar != 1);
+      pausar();
 
       break;
     }
-    case 4:
-      if (quantidadeDeAvaliacoesDaCafeteria == 0) {
+
+    case 4: {
+      if (listaDeAvaliacoes == NULL) {
         printf("\nAinda não há avaliações cadastradas.\n");
       } else {
         printf("\nQual avaliação você gostaria de modificar?\n");
 
-        for (int i = 0; i < quantidadeDeAvaliacoesDaCafeteria; i++) {
-          printf("Avaliação na posição %d: %d\n", i, avaliacoesDaCafeteria[i]);
-        }
+        // Mostra as avaliações e suas posições.
+        mostrarListar(listaDeAvaliacoes);
 
         int valorPosicaoModificado;
         bool posicaoValida;
 
+        // Solicita e valida a posição.
         do {
           printf("\nDigite a posição da avaliação que deseja modificar: ");
-          scanf("%d", &valorPosicaoModificado);
+
+          if (scanf("%d", &valorPosicaoModificado) != 1) {
+            if (!limparEntrada()) {
+              liberarLista(listaDeAvaliacoes);
+              return 0;
+            }
+
+            printf("\nEntrada inválida. Digite um número.\n");
+            posicaoValida = false;
+            continue;
+          }
 
           posicaoValida =
               valorPosicaoModificado >= 0 &&
-              valorPosicaoModificado < quantidadeDeAvaliacoesDaCafeteria;
+              valorPosicaoModificado < quantidadeDaLista(listaDeAvaliacoes);
 
           if (!posicaoValida) {
-            printf("Posição inválida. Digite uma posição listada acima.\n");
+            printf("\nPosição inválida. Digite uma posição listada acima.\n");
           }
+
         } while (!posicaoValida);
 
+        // Solicita o novo nome.
+        char novoNome[100];
+
+        printf("\nDigite o novo nome do avaliador: ");
+
+        if (scanf(" %99[^\n]", novoNome) != 1) {
+          if (!limparEntrada()) {
+            liberarLista(listaDeAvaliacoes);
+            return 0;
+          }
+
+          printf("\nNão foi possível ler o nome.\n");
+          pausar();
+          break;
+        }
+
+        // Solicita e valida a nova avaliação.
         int novaAvaliacao;
         bool novaAvaliacaoValida;
 
         do {
           printf("\nDigite a nova avaliação (de 1 a 5): ");
-          scanf("%d", &novaAvaliacao);
 
-          novaAvaliacaoValida = novaAvaliacao >= 1 && novaAvaliacao <= 5;
+          if (scanf("%d", &novaAvaliacao) != 1) {
+            if (!limparEntrada()) {
+              liberarLista(listaDeAvaliacoes);
+              return 0;
+            }
 
-          if (novaAvaliacaoValida) {
-            avaliacoesDaCafeteria[valorPosicaoModificado] = novaAvaliacao;
+            printf("\nEntrada inválida. Digite um número.\n");
+            novaAvaliacaoValida = false;
+            continue;
+          }
 
-            printf("\nAvaliação atualizada com sucesso.\n");
-          } else {
+          novaAvaliacaoValida =
+              novaAvaliacao >= 1 && novaAvaliacao <= 5;
+
+          if (!novaAvaliacaoValida) {
             printf("\nA avaliação deve ser um número de 1 a 5.\n");
             printf("Tente novamente.\n");
           }
+
         } while (!novaAvaliacaoValida);
+
+        // Realiza a atualização na lista.
+        bool atualizou = false;
+
+        listaDeAvaliacoes = atualizar(
+            listaDeAvaliacoes,
+            novoNome,
+            novaAvaliacao,
+            valorPosicaoModificado,
+            &atualizou
+        );
+
+        if (atualizou) {
+          printf("\nAvaliação atualizada com sucesso!\n");
+        } else {
+          printf("\nNão foi possível atualizar a avaliação.\n");
+        }
       }
 
-      do {
-        printf("\nDigite 1 para voltar ao menu: ");
-        scanf("%d", &continuar);
-
-      } while (continuar != 1);
+      pausar();
 
       break;
-    case 5:
-      if (quantidadeDeAvaliacoesDaCafeteria == 0) {
-        printf("\nAinda não foi realizada nenhuma avaliação.\n");
+    }
+
+    case 5: {
+      if (listaDeAvaliacoes == NULL) {
+        printf("\nAinda não há avaliações cadastradas.\n");
       } else {
-        printf("\nDigite 1 para confirmar ou 2 para cancelar a remoção: ");
+        printf("\nQual avaliação você gostaria de remover?\n");
+
+        mostrarListar(listaDeAvaliacoes);
+
+        int posicaoRemover;
+        bool posicaoValida;
+
+        do {
+          printf("\nDigite a posição da avaliação que deseja remover: ");
+
+          if (scanf("%d", &posicaoRemover) != 1) {
+            if (!limparEntrada()) {
+              liberarLista(listaDeAvaliacoes);
+              return 0;
+            }
+
+            printf("\nEntrada inválida. Digite um número.\n");
+            posicaoValida = false;
+            continue;
+          }
+
+          posicaoValida =
+              posicaoRemover >= 0 &&
+              posicaoRemover < quantidadeDaLista(listaDeAvaliacoes);
+
+          if (!posicaoValida) {
+            printf("\nPosição inválida. Digite uma posição listada acima.\n");
+          }
+
+        } while (!posicaoValida);
 
         int confirmacao;
         bool confirmacaoValida;
 
         do {
-          printf("\nConfirmação: ");
-          scanf("%d", &confirmacao);
+          printf("\nDigite 1 para confirmar ou 2 para cancelar a remoção: ");
+
+          if (scanf("%d", &confirmacao) != 1) {
+            if (!limparEntrada()) {
+              liberarLista(listaDeAvaliacoes);
+              return 0;
+            }
+
+            printf("\nEntrada inválida. Digite 1 ou 2.\n");
+            confirmacaoValida = false;
+            continue;
+          }
 
           confirmacaoValida = confirmacao == 1 || confirmacao == 2;
 
-          if (confirmacao == 1) {
-            quantidadeDeAvaliacoesDaCafeteria--;
-            avaliacoesDaCafeteria[quantidadeDeAvaliacoesDaCafeteria] = 0;
-
-            printf("\nAvaliação removida com sucesso.\n");
-            printf("Avaliações restantes no vetor:\n");
-
-            if (quantidadeDeAvaliacoesDaCafeteria == 0) {
-              printf("Nenhuma avaliação cadastrada.\n");
-            } else {
-              for (int i = 0; i < quantidadeDeAvaliacoesDaCafeteria; i++) {
-                printf("Posição %d: %d\n", i, avaliacoesDaCafeteria[i]);
-              }
-            }
-
-            do {
-              printf("\nDigite 1 para voltar ao menu: ");
-              scanf("%d", &continuar);
-            } while (continuar != 1);
+          if (!confirmacaoValida) {
+            printf("\nOpção inválida. Digite 1 ou 2.\n");
           }
 
-          else if (confirmacao == 2) {
-            printf("\nOperação cancelada. Voltando ao menu principal.\n");
-          }
-
-          else {
-            printf("Opção inválida. Digite 1 para confirmar ou 2 para "
-                   "cancelar.\n");
-          }
         } while (!confirmacaoValida);
+
+        if (confirmacao == 1) {
+          bool removeu = false;
+
+          listaDeAvaliacoes =
+              deletar(listaDeAvaliacoes, posicaoRemover, &removeu);
+
+          if (removeu) {
+            printf("\nAvaliação removida com sucesso!\n");
+
+            printf("\nAvaliações restantes:\n");
+            mostrarListar(listaDeAvaliacoes);
+          } else {
+            printf("\nNão foi possível remover a avaliação.\n");
+          }
+
+        } else {
+          printf("\nOperação cancelada.\n");
+        }
       }
 
+      pausar();
+
       break;
-    case 6:
+    }
+
+    case 6: {
       int quantidadeDeAvaliacoes = quantidadeDaLista(listaDeAvaliacoes);
 
       printf("\n=== Relatório das avaliações ===\n");
@@ -279,15 +386,19 @@ int main(void) {
       pausar();
 
       break;
+    }
+
     case 7:
       printf("\nSaindo...\n");
 
       liberarLista(listaDeAvaliacoes);
 
       return 0;
+
     default:
       printf("\nOpção inválida. Escolha uma opção de 1 a 7.\n");
     }
+
   } while (true);
 }
 
@@ -334,42 +445,61 @@ ListaCafeteria *inserirFinal(ListaCafeteria *lista, char *nomeAvaliador,
   return lista; // O início da lista continua sendo o mesmo.
 }
 
-ListaCafeteria *deletar(ListaCafeteria *lista, int posicao) {
+ListaCafeteria *deletar(ListaCafeteria *lista, int posicao, bool *removeu) {
+  if (removeu != NULL) {
+    *removeu = false;
+  }
+
   if (lista == NULL || posicao < 0) {
     return lista;
   }
 
-  else if (posicao == 0) {
+  if (posicao == 0) {
     ListaCafeteria *novoInicio = lista->proximo;
+
     free(lista->nomeAvaliador);
     free(lista);
+
+    if (removeu != NULL) {
+      *removeu = true;
+    }
+
     return novoInicio;
   }
 
-  else {
-    ListaCafeteria *atual = lista;
+  ListaCafeteria *atual = lista;
 
-    for (int i = 0; i < posicao - 1 && atual != NULL; i++) {
-      atual = atual->proximo;
-    }
+  for (int i = 0; i < posicao - 1 && atual != NULL; i++) {
+    atual = atual->proximo;
+  }
 
-    if (atual == NULL || atual->proximo == NULL) {
-      return lista;
-    }
-
-    ListaCafeteria *noParaDeletar = atual->proximo;
-    atual->proximo = noParaDeletar->proximo;
-
-    free(noParaDeletar->nomeAvaliador);
-    free(noParaDeletar);
-
+  if (atual == NULL || atual->proximo == NULL) {
     return lista;
   }
+
+  ListaCafeteria *noParaDeletar = atual->proximo;
+
+  atual->proximo = noParaDeletar->proximo;
+
+  free(noParaDeletar->nomeAvaliador);
+  free(noParaDeletar);
+
+  if (removeu != NULL) {
+    *removeu = true;
+  }
+
+  return lista;
 }
 
 ListaCafeteria *atualizar(ListaCafeteria *lista, char *nomeAvaliador,
-                          int avaliacao, int posicao) {
-  if (posicao < 0 || lista == NULL) {
+                          int avaliacao, int posicao, bool *atualizou) {
+
+  if (atualizou != NULL) {
+    *atualizou = false;
+  }
+
+  if (lista == NULL || posicao < 0 || nomeAvaliador == NULL ||
+      nomeAvaliador[0] == '\0' || avaliacao < 1 || avaliacao > 5) {
     return lista;
   }
 
@@ -396,29 +526,43 @@ ListaCafeteria *atualizar(ListaCafeteria *lista, char *nomeAvaliador,
   atual->nomeAvaliador = novoNome;
   atual->avaliacao = avaliacao;
 
+  if (atualizou != NULL) {
+    *atualizou = true;
+  }
+
   return lista;
 }
 
 void buscarPorNome(ListaCafeteria *lista, char *nome) {
-  ListaCafeteria *atual = lista;
+  if (nome == NULL || nome[0] == '\0') {
+    printf("\nNome inválido para pesquisa.\n");
+    return;
+  }
 
+  if (lista == NULL) {
+    printf("\nAinda não há avaliações cadastradas.\n");
+    return;
+  }
+
+  ListaCafeteria *atual = lista;
   int encontrado = 0;
 
   for (int posicao = 0; atual != NULL; posicao++) {
     if (strcmp(atual->nomeAvaliador, nome) == 0) {
-
-      printf("\nAvaliador encontrado na posição %d:\n", posicao);
+      printf("\nAvaliação encontrada na posição %d:\n", posicao);
       printf("Nome: %s\n", atual->nomeAvaliador);
       printf("Avaliação: %d\n", atual->avaliacao);
 
-      encontrado = 1;
+      encontrado++;
     }
 
     atual = atual->proximo;
   }
 
-  if (!encontrado) {
+  if (encontrado == 0) {
     printf("\nAvaliador com nome '%s' não encontrado na lista.\n", nome);
+  } else {
+    printf("\nTotal de avaliações encontradas: %d\n", encontrado);
   }
 }
 
@@ -474,4 +618,13 @@ void pausar(void) {
 
   printf("\nPressione Enter para voltar ao menu...");
   getchar();
+}
+
+bool limparEntrada(void) {
+  int c;
+
+  while ((c = getchar()) != '\n' && c != EOF) {
+  }
+
+  return c != EOF;
 }
